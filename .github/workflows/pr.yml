@@ -1,0 +1,39 @@
+name: PR checks
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  id-token: write   # allows the job to request GitHub's OIDC token
+  contents: read
+
+jobs:
+  terraform-plan:
+    runs-on: ubuntu-latest
+    env:
+      ARM_USE_OIDC: "true"   # tells azurerm and the backend to log in with OIDC
+      ARM_CLIENT_ID: ${{ vars.AZURE_PLAN_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: eu-central-1
+
+      - name: Format check
+        run: terraform fmt -check -recursive infra
+
+      - name: Plan both stacks
+        run: |
+          for stack in aws azure; do
+            terraform -chdir=infra/$stack init -input=false
+            terraform -chdir=infra/$stack validate
+            terraform -chdir=infra/$stack plan -input=false -no-color -out=tfplan
+            echo "### Plan: $stack" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            terraform -chdir=infra/$stack show -no-color tfplan >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          done
