@@ -1,8 +1,8 @@
 # One map drives both identities. for_each creates one copy of a resource per entry.
 locals {
   gha_identities = {
-    plan  = "repo:${var.github_repo}:pull_request"
-    apply = "repo:${var.github_repo}:ref:refs/heads/main"
+    plan  = "${var.github_subject_base}:pull_request"
+    apply = "${var.github_subject_base}:ref:refs/heads/main"
   }
 }
 
