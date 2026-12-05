@@ -1,0 +1,15 @@
+# Local development database: the same SQL Server engine that Azure SQL runs.
+# Start: docker compose up -d     Stop: docker compose down
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${DB_PASSWORD} # read from api/.env (never committed)
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqldata:/var/opt/mssql # keeps data when the container restarts
+
+volumes:
+  sqldata:

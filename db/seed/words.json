@@ -1,0 +1,20 @@
+[
+  { "lang": "tr", "headword": "elma", "partOfSpeech": "noun", "translations": [{ "text": "apple", "example": "Her gün bir elma ye. / Eat an apple every day." }] },
+  { "lang": "tr", "headword": "soğan", "partOfSpeech": "noun", "translations": [{ "text": "onion" }] },
+  { "lang": "tr", "headword": "şehir", "partOfSpeech": "noun", "translations": [{ "text": "city" }] },
+  { "lang": "tr", "headword": "ışık", "partOfSpeech": "noun", "translations": [{ "text": "light" }] },
+  { "lang": "tr", "headword": "İstanbul", "partOfSpeech": "proper noun", "translations": [{ "text": "Istanbul" }] },
+  { "lang": "tr", "headword": "güzel", "partOfSpeech": "adjective", "translations": [{ "text": "beautiful" }, { "text": "nice" }] },
+  { "lang": "tr", "headword": "çalışmak", "partOfSpeech": "verb", "translations": [{ "text": "to work" }, { "text": "to study" }] },
+  { "lang": "tr", "headword": "öğrenci", "partOfSpeech": "noun", "translations": [{ "text": "student" }] },
+  { "lang": "tr", "headword": "öğretmen", "partOfSpeech": "noun", "translations": [{ "text": "teacher" }] },
+  { "lang": "tr", "headword": "kitap", "partOfSpeech": "noun", "translations": [{ "text": "book" }] },
+  { "lang": "tr", "headword": "bulut", "partOfSpeech": "noun", "translations": [{ "text": "cloud" }] },
+  { "lang": "tr", "headword": "sözlük", "partOfSpeech": "noun", "translations": [{ "text": "dictionary" }] },
+  { "lang": "en", "headword": "apple", "partOfSpeech": "noun", "translations": [{ "text": "elma" }] },
+  { "lang": "en", "headword": "cloud", "partOfSpeech": "noun", "translations": [{ "text": "bulut" }] },
+  { "lang": "en", "headword": "dictionary", "partOfSpeech": "noun", "translations": [{ "text": "sözlük" }] },
+  { "lang": "en", "headword": "light", "partOfSpeech": "noun", "translations": [{ "text": "ışık" }] },
+  { "lang": "en", "headword": "student", "partOfSpeech": "noun", "translations": [{ "text": "öğrenci" }] },
+  { "lang": "en", "headword": "beautiful", "partOfSpeech": "adjective", "translations": [{ "text": "güzel" }] }
+]
