@@ -1,0 +1,8 @@
+# Files Docker must NOT copy into the image build
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+.git
+infra
+frontend

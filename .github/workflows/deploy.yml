@@ -1,16 +1,19 @@
+# PHASE A version: builds and publishes the API image, then applies Terraform.
+# In phase B you replace this file with lesson5-phase-b/.github/workflows/deploy.yml
 name: Deploy
 on:
   push:
     branches: [main]
 
 permissions:
-  id-token: write
+  id-token: write   # OIDC login to Azure and AWS
   contents: read
+  packages: write   # push the image to GitHub Container Registry (ghcr.io)
 
 concurrency: deploy   # never two deploys at the same time
 
 jobs:
-  terraform-apply:
+  deploy:
     runs-on: ubuntu-latest
     env:
       ARM_USE_OIDC: "true"
@@ -19,6 +22,27 @@ jobs:
       ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
     steps:
       - uses: actions/checkout@v4
+
+      # Each commit gets its own image tag (the commit SHA): you always know
+      # exactly which code is running, and can roll back to any earlier tag.
+      - name: Image name
+        run: echo "TF_VAR_api_image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/sozluk-api:${GITHUB_SHA}" >> "$GITHUB_ENV"
+
+      # GITHUB_TOKEN is created by GitHub for this run only and expires when
+      # the run ends. Nothing is stored in the repository.
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: api/Dockerfile
+          push: true
+          tags: ${{ env.TF_VAR_api_image }}
+
       - uses: hashicorp/setup-terraform@v3
       - uses: aws-actions/configure-aws-credentials@v4
         with:
