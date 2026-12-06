@@ -1,5 +1,5 @@
 resource "azurerm_mssql_server" "sql" {
-  name                = "sql-sozluk-${random_string.suffix.result}"
+   name                = "sql-sozluk-se-${random_string.suffix.result}"
   resource_group_name = azurerm_resource_group.app.name
   location            = var.sql_location
   version             = "12.0"
