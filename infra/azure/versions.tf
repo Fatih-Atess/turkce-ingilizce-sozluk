@@ -5,6 +5,15 @@ terraform {
       source  = "hashicorp/azurerm"
       version = "~> 4.0"
     }
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.6"
+    }
+
+    azapi = {
+      source  = "Azure/azapi"
+      version = "~> 2.0"
+    }
   }
   backend "azurerm" {
     resource_group_name  = "rg-sozluk-tfstate"
@@ -17,5 +26,6 @@ terraform {
 
 provider "azurerm" {
   features {}
-  resource_provider_registrations = "none" # the read-only plan identity can't register providers
+  resource_provider_registrations = "none" # registered once by hand (see README)
 }
+provider "azapi" {}
