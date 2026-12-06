@@ -11,5 +11,10 @@ variable "location" {
 # Static Web Apps only runs in a few regions; West Europe is the closest
 variable "web_location" {
   type    = string
-  default = "westeurope"
+  default = "eastus2"
+}
+
+variable "sql_location" {
+  type    = string
+  default = "swedencentral"
 }
