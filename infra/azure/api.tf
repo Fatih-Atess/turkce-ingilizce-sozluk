@@ -42,7 +42,7 @@ resource "azurerm_container_app" "api" {
       }
       env {
         name  = "DB_NAME"
-        value = azurerm_mssql_database.db.name
+        value = azapi_resource.db.name
       }
       env {
         name  = "DB_AUTH"

@@ -24,19 +24,27 @@ resource "azurerm_mssql_firewall_rule" "azure_services" {
   end_ip_address   = "0.0.0.0"
 }
 
-resource "azurerm_mssql_database" "db" {
+# Created with azapi: the azurerm provider version we use does not support the
+# free-offer settings yet, so we send them straight to Azure's API (ARM).
+resource "azapi_resource" "db" {
+  type      = "Microsoft.Sql/servers/databases@2023-08-01"
   name      = "sozluk"
-  server_id = azurerm_mssql_server.sql.id
+  parent_id = azurerm_mssql_server.sql.id
+  location  = azurerm_mssql_server.sql.location
 
-  # Serverless General Purpose: the only tier the free offer applies to
-  sku_name                    = "GP_S_Gen5_2"
-  max_size_gb                 = 32
-  min_capacity                = 0.5
-  auto_pause_delay_in_minutes = 60      # sleeps after 1 h idle -> no compute used
-  storage_account_type        = "Local" # cheapest backup redundancy
-
-  # The free offer: 100,000 vCore-seconds + 32 GB per month. If the free
-  # amount runs out, PAUSE until next month instead of billing your card.
-  use_free_limit                 = true
-  free_limit_exhaustion_behavior = "AutoPause"
+  body = {
+    sku = {
+      name     = "GP_S_Gen5" # serverless General Purpose: the free offer's tier
+      tier     = "GeneralPurpose"
+      family   = "Gen5"
+      capacity = 2
+    }
+    properties = {
+      createMode                       = "Default"
+      maxSizeBytes                     = 34359738368 # 32 GB, the free limit
+      requestedBackupStorageRedundancy = "Local"
+      useFreeLimit                     = true        # apply the free offer
+      freeLimitExhaustionBehavior      = "AutoPause" # never bill: pause until next month
+    }
+  }
 }

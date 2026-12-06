@@ -9,6 +9,11 @@ terraform {
       source  = "hashicorp/random"
       version = "~> 3.6"
     }
+
+    azapi = {
+      source  = "Azure/azapi"
+      version = "~> 2.0"
+    }
   }
   backend "azurerm" {
     resource_group_name  = "rg-sozluk-tfstate"
@@ -23,3 +28,4 @@ provider "azurerm" {
   features {}
   resource_provider_registrations = "none" # registered once by hand (see README)
 }
+provider "azapi" {}
