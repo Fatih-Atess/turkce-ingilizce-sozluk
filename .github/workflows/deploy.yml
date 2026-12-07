@@ -1,4 +1,4 @@
-# PHASE B (final) version: image -> Terraform -> front end.
+# Image -> Terraform -> front end (with Entra sign-in settings).
 name: Deploy
 on:
   push:
@@ -60,6 +60,9 @@ jobs:
         id: tf
         run: |
           echo "api_url=$(terraform -chdir=infra/azure output -raw api_url)" >> "$GITHUB_OUTPUT"
+          echo "tenant_id=$(terraform -chdir=infra/azure output -raw entra_tenant_id)" >> "$GITHUB_OUTPUT"
+          echo "spa_client_id=$(terraform -chdir=infra/azure output -raw spa_client_id)" >> "$GITHUB_OUTPUT"
+          echo "api_scope=$(terraform -chdir=infra/azure output -raw api_scope)" >> "$GITHUB_OUTPUT"
           TOKEN=$(terraform -chdir=infra/azure output -raw swa_deploy_token)
           echo "::add-mask::$TOKEN"
           echo "swa_token=$TOKEN" >> "$GITHUB_OUTPUT"
@@ -72,6 +75,9 @@ jobs:
         working-directory: frontend
         env:
           VITE_API_URL: ${{ steps.tf.outputs.api_url }} # baked into the JS bundle
+          VITE_ENTRA_TENANT_ID: ${{ steps.tf.outputs.tenant_id }}
+          VITE_ENTRA_CLIENT_ID: ${{ steps.tf.outputs.spa_client_id }}
+          VITE_API_SCOPE: ${{ steps.tf.outputs.api_scope }}
         run: |
           npm ci
           npm run build

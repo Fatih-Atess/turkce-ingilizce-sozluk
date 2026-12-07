@@ -17,6 +17,11 @@ export const config = {
   runMigrations: process.env.RUN_MIGRATIONS === 'true',
   // Folder with migrations/ and seed/ (repo's db/ folder locally, /app/db in Docker)
   dbDir: process.env.DB_DIR ?? path.resolve('../db'),
+  // Entra ID: public identifiers (not secrets) used to validate tokens
+  entra: {
+    tenantId: required('ENTRA_TENANT_ID'),
+    apiClientId: required('API_CLIENT_ID'),
+  },
   db: {
     server: required('DB_SERVER'),
     database: required('DB_NAME'),
