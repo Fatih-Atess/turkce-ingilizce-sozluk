@@ -62,6 +62,14 @@ resource "azurerm_container_app" "api" {
         name  = "ALLOWED_ORIGIN"
         value = "https://${azurerm_static_web_app.web.default_host_name}"
       }
+      env {
+        name  = "ENTRA_TENANT_ID"
+        value = local.entra.azure_tenant_id
+      }
+      env {
+        name  = "API_CLIENT_ID"
+        value = local.entra.api_client_id
+      }
     }
   }
 
