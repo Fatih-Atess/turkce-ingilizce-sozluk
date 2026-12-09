@@ -1,0 +1,29 @@
+lang,headword,part_of_speech,translation,example
+tr,kalem,noun,pen,Kalemim nerede?
+tr,defter,noun,notebook,
+tr,su,noun,water,Bir bardak su lütfen.
+tr,ekmek,noun,bread,
+tr,ev,noun,house,
+tr,ev,noun,home,Eve gidiyorum.
+tr,okul,noun,school,
+tr,araba,noun,car,
+tr,kedi,noun,cat,
+tr,köpek,noun,dog,
+tr,çiçek,noun,flower,
+tr,deniz,noun,sea,
+tr,yağmur,noun,rain,
+tr,mutlu,adjective,happy,
+tr,büyük,adjective,big,
+tr,küçük,adjective,small,
+tr,okumak,verb,to read,Kitap okumayı severim.
+tr,yazmak,verb,to write,
+tr,gitmek,verb,to go,
+tr,gelmek,verb,to come,
+en,water,noun,su,
+en,house,noun,ev,
+en,school,noun,okul,
+en,flower,noun,çiçek,
+en,happy,adjective,mutlu,
+en,to read,verb,okumak,
+de,haus,noun,house,
+tr,,noun,missing headword,

@@ -26,6 +26,18 @@ resource "azurerm_container_app" "api" {
     }
   }
 
+  # Secrets come from Key Vault, fetched with the managed identity
+  secret {
+    name                = "aws-access-key-id"
+    key_vault_secret_id = azurerm_key_vault_secret.aws_access_key_id.versionless_id
+    identity            = azurerm_user_assigned_identity.api.id
+  }
+  secret {
+    name                = "aws-secret-access-key"
+    key_vault_secret_id = azurerm_key_vault_secret.aws_secret_access_key.versionless_id
+    identity            = azurerm_user_assigned_identity.api.id
+  }
+
   template {
     min_replicas = 0 # scale to ZERO when nobody uses it -> no cost
     max_replicas = 1
@@ -70,8 +82,24 @@ resource "azurerm_container_app" "api" {
         name  = "API_CLIENT_ID"
         value = local.entra.api_client_id
       }
+      env {
+        name        = "AWS_ACCESS_KEY_ID"
+        secret_name = "aws-access-key-id" # a reference, not the value
+      }
+      env {
+        name        = "AWS_SECRET_ACCESS_KEY"
+        secret_name = "aws-secret-access-key"
+      }
+      env {
+        name  = "AWS_REGION"
+        value = "eu-central-1"
+      }
+      env {
+        name  = "UPLOAD_BUCKET"
+        value = data.terraform_remote_state.aws.outputs.upload_bucket
+      }
     }
   }
 
-  depends_on = [azurerm_mssql_firewall_rule.azure_services]
+  depends_on = [azurerm_mssql_firewall_rule.azure_services, azapi_resource.db, time_sleep.kv_roles]
 }

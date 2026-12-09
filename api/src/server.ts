@@ -4,6 +4,7 @@ import Fastify from 'fastify';
 import { config } from './config.js';
 import { runMigrations, seedIfEmpty } from './migrations.js';
 import { dictionaryRoutes } from './routes/dictionary.js';
+import { importRoutes } from './routes/imports.js';
 import { meRoutes } from './routes/me.js';
 
 const app = Fastify({ logger: true }); // logs every request as JSON
@@ -18,6 +19,7 @@ app.get('/health', async () => ({ status: 'ok' }));
 
 await app.register(dictionaryRoutes); // public: anyone can search
 await app.register(meRoutes); // protected: needs an Entra token
+await app.register(importRoutes); // Contributor users + the AWS Lambda
 
 if (config.runMigrations) {
   const log = (msg: string) => app.log.info(msg);

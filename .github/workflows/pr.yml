@@ -28,6 +28,13 @@ jobs:
         run: |
           npm ci
           npm run build
+      - name: Lambda - typecheck, test, build
+        working-directory: functions/importer
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npm run build
 
   # What would this PR change in the clouds?
   terraform-plan:
@@ -48,6 +55,16 @@ jobs:
       # Image tag the deploy would use (registry names must be lower case)
       - name: Image name
         run: echo "TF_VAR_api_image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/sozluk-api:${GITHUB_SHA}" >> "$GITHUB_ENV"
+
+      # Terraform zips the Lambda bundle, so it must exist before planning
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build Lambda bundle
+        working-directory: functions/importer
+        run: |
+          npm ci
+          npm run build
 
       - name: Format check
         run: terraform fmt -check -recursive infra

@@ -39,7 +39,18 @@ jobs:
           push: true
           tags: ${{ env.TF_VAR_api_image }}
 
-      # ---------- 2. Infrastructure (also rolls out the new image) ----------
+      # ---------- 2. Lambda bundle (Terraform zips and uploads it) ----------
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build Lambda bundle
+        working-directory: functions/importer
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      # ---------- 3. Infrastructure (also rolls out the new image) ----------
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_wrapper: false # lets us capture "terraform output" cleanly
@@ -55,7 +66,7 @@ jobs:
             terraform -chdir=infra/$stack apply -input=false -auto-approve
           done
 
-      # ---------- 3. Front end ----------
+      # ---------- 4. Front end ----------
       - name: Read Terraform outputs
         id: tf
         run: |
@@ -66,10 +77,6 @@ jobs:
           TOKEN=$(terraform -chdir=infra/azure output -raw swa_deploy_token)
           echo "::add-mask::$TOKEN"
           echo "swa_token=$TOKEN" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
 
       - name: Build front end
         working-directory: frontend

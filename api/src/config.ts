@@ -22,6 +22,13 @@ export const config = {
     tenantId: required('ENTRA_TENANT_ID'),
     apiClientId: required('API_CLIENT_ID'),
   },
+  // AWS S3 for word-list uploads. The access key itself is read by the AWS
+  // SDK from AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY, which in Azure come
+  // from Key Vault (never from code or plain settings).
+  aws: {
+    region: process.env.AWS_REGION ?? 'eu-central-1',
+    uploadBucket: process.env.UPLOAD_BUCKET ?? '',
+  },
   db: {
     server: required('DB_SERVER'),
     database: required('DB_NAME'),
