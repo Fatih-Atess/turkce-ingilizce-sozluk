@@ -3,9 +3,10 @@ import { useCallback, useEffect, useState } from 'react';
 import * as api from './api';
 import type { Direction, Favorite, SearchResult } from './api';
 import { getApiToken, signIn, signOut } from './auth';
+import ImportView from './ImportView';
 
 type Status = 'idle' | 'loading' | 'done' | 'error';
-type View = 'search' | 'favorites';
+type View = 'search' | 'favorites' | 'import';
 
 export default function App() {
   const { instance, accounts } = useMsal();
@@ -19,6 +20,8 @@ export default function App() {
   const [status, setStatus] = useState<Status>('idle');
   const [favorites, setFavorites] = useState<Favorite[]>([]);
   const [favError, setFavError] = useState<string | null>(null);
+  const [roles, setRoles] = useState<string[]>([]);
+  const isContributor = roles.includes('Contributor');
 
   // Search while typing, but wait 250 ms after the last key press ("debounce").
   // AbortController cancels an older request when a newer one starts.
@@ -54,11 +57,20 @@ export default function App() {
     }
   }, [instance]);
 
-  // After sign-in, fetch the user's favorites once
+  // After sign-in, fetch the user's favorites and roles once. Roles come from
+  // the API (/api/me), because they are in the API's access token, not ours.
   useEffect(() => {
-    if (signedIn) loadFavorites();
-    else setFavorites([]);
-  }, [signedIn, loadFavorites]);
+    if (!signedIn) {
+      setFavorites([]);
+      setRoles([]);
+      return;
+    }
+    loadFavorites();
+    getApiToken(instance)
+      .then((t) => api.getMe(t))
+      .then((me) => setRoles(me.roles))
+      .catch(() => setRoles([]));
+  }, [signedIn, loadFavorites, instance]);
 
   const favoriteIds = new Set(favorites.map((f) => f.id));
 
@@ -107,6 +119,11 @@ export default function App() {
           <button className={view === 'favorites' ? 'active' : ''} onClick={() => setView('favorites')}>
             My favorites ({favorites.length})
           </button>
+          {isContributor && (
+            <button className={view === 'import' ? 'active' : ''} onClick={() => setView('import')}>
+              Import words
+            </button>
+          )}
         </nav>
       )}
 
@@ -140,6 +157,8 @@ export default function App() {
             <WordList items={results} signedIn={signedIn} favoriteIds={favoriteIds} onToggle={toggleFavorite} />
           </>
         )}
+
+        {view === 'import' && isContributor && <ImportView />}
 
         {view === 'favorites' && (
           <>

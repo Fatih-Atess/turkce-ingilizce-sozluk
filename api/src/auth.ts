@@ -78,3 +78,32 @@ export function requireUser(verify: (token: string) => Promise<JWTPayload>) {
     };
   };
 }
+
+// For APPLICATION tokens (client credentials, e.g. the AWS Lambda): there is
+// no user and no scope; instead the token must carry the required app ROLE.
+export function requireAppRole(verify: (token: string) => Promise<JWTPayload>, role: string) {
+  return async (request: FastifyRequest, reply: FastifyReply) => {
+    const token = bearerToken(request);
+    if (!token) return reply.code(401).send({ error: 'Token required' });
+
+    let payload: JWTPayload;
+    try {
+      payload = await verify(token);
+    } catch (err) {
+      request.log.warn({ err: (err as Error).message }, 'invalid app token');
+      return reply.code(401).send({ error: 'Invalid or expired token' });
+    }
+    // A user token has "scp"; an app token does not. Users must never reach
+    // internal endpoints, even if someone gave them the role by mistake.
+    if (payload.scp !== undefined || !rolesOf(payload).includes(role)) {
+      return reply.code(403).send({ error: `Application role ${role} required` });
+    }
+  };
+}
+
+// For user routes that need an app role, e.g. Contributor (after requireUser)
+export function requireRole(role: string) {
+  return async (request: FastifyRequest, reply: FastifyReply) => {
+    if (!request.user?.roles.includes(role)) return reply.code(403).send({ error: `Role ${role} required` });
+  };
+}

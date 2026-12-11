@@ -98,3 +98,19 @@ export async function addWord(word: NewWord): Promise<number> {
     throw err;
   }
 }
+
+// True if the same word (same language, spelling and part of speech) exists.
+// Used by the import so that uploading a file twice adds nothing twice.
+export async function wordExists(word: NewWord): Promise<boolean> {
+  const pool = await getPool();
+  const result = await pool
+    .request()
+    .input('lang', sql.Char(2), word.lang)
+    .input('norm', sql.NVarChar(200), normalize(word.headword))
+    .input('pos', sql.NVarChar(30), word.partOfSpeech ?? null)
+    .query<{ n: number }>(`
+      SELECT COUNT(*) AS n FROM entries
+      WHERE lang = @lang AND headword_norm = @norm
+        AND (part_of_speech = @pos OR (part_of_speech IS NULL AND @pos IS NULL));`);
+  return result.recordset[0].n > 0;
+}

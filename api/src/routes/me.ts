@@ -10,7 +10,8 @@ export async function meRoutes(app: FastifyInstance) {
   const auth = requireUser(verify);
 
   // Make sure the user exists in our database before any favorite is touched
-  app.addHook('preHandler', auth);
+  // onRequest = the earliest stage: reject strangers BEFORE the body is read
+  app.addHook('onRequest', auth);
   app.addHook('preHandler', async (request) => {
     if (request.user) await upsertUser(request.user);
   });
