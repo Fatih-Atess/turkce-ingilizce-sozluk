@@ -8,6 +8,14 @@ data "terraform_remote_state" "aws" {
     key    = "aws/terraform.tfstate"
     region = "eu-central-1"
   }
+
+  # Used only while the AWS stack has not been applied yet (the PR plan before
+  # the first deploy). The deploy applies AWS first, so the real values win.
+  defaults = {
+    upload_bucket               = ""
+    presigner_access_key_id     = ""
+    presigner_secret_access_key = ""
+  }
 }
 
 resource "azurerm_key_vault" "kv" {
@@ -16,9 +24,7 @@ resource "azurerm_key_vault" "kv" {
   location                   = azurerm_resource_group.app.location
   tenant_id                  = local.entra.azure_tenant_id
   sku_name                   = "standard"
-  enable_rbac_authorization  = true # access by Azure roles, like everything else
-  soft_delete_retention_days = 7
-  purge_protection_enabled   = false # lets terraform destroy remove it completely
+  rbac_authorization_enabled = true # access by Azure roles, like everything else  purge_protection_enabled   = false # lets terraform destroy remove it completely
 }
 
 # Data-plane roles (Lesson 2: control plane vs data plane again):
