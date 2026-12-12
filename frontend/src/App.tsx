@@ -4,6 +4,7 @@ import * as api from './api';
 import type { Direction, Favorite, SearchResult } from './api';
 import { getApiToken, signIn, signOut } from './auth';
 import ImportView from './ImportView';
+import { track } from './analytics';
 
 type Status = 'idle' | 'loading' | 'done' | 'error';
 type View = 'search' | 'favorites' | 'import';
@@ -36,8 +37,11 @@ export default function App() {
     const timer = setTimeout(async () => {
       setStatus('loading');
       try {
-        setResults(await api.search(q, dir, controller.signal));
+        const found = await api.search(q, dir, controller.signal);
+        setResults(found);
         setStatus('done');
+        // GA4 custom event: what people look up and whether we had it
+        track('search_word', { search_term: q, direction: dir, results: found.length });
       } catch {
         if (!controller.signal.aborted) setStatus('error');
       }
@@ -77,8 +81,13 @@ export default function App() {
   async function toggleFavorite(entryId: number) {
     try {
       const token = await getApiToken(instance);
-      if (favoriteIds.has(entryId)) await api.removeFavorite(token, entryId);
-      else await api.addFavorite(token, entryId);
+      if (favoriteIds.has(entryId)) {
+        await api.removeFavorite(token, entryId);
+        track('remove_favorite', { entry_id: entryId });
+      } else {
+        await api.addFavorite(token, entryId);
+        track('add_favorite', { entry_id: entryId });
+      }
       await loadFavorites();
     } catch {
       setFavError('Could not update favorites.');
