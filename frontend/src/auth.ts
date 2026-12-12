@@ -8,6 +8,7 @@ import {
   type AuthenticationResult,
   type IPublicClientApplication,
 } from '@azure/msal-browser';
+import { track } from './analytics';
 
 const tenantId = import.meta.env.VITE_ENTRA_TENANT_ID;
 const clientId = import.meta.env.VITE_ENTRA_CLIENT_ID;
@@ -31,6 +32,7 @@ export async function initAuth(): Promise<void> {
   msal.addEventCallback((event) => {
     if (event.eventType === EventType.LOGIN_SUCCESS && event.payload) {
       msal.setActiveAccount((event.payload as AuthenticationResult).account);
+      track('login', { method: 'Microsoft Entra ID' }); // GA4 recommended event name
     }
   });
 }

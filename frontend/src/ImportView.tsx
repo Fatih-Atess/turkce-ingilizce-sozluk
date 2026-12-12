@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import * as api from './api';
 import type { ImportRow } from './api';
 import { getApiToken } from './auth';
+import { track } from './analytics';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -38,6 +39,8 @@ export default function ImportView() {
         const row = await api.getImport(await getApiToken(instance), id);
         if (row.status === 'done') {
           setMessage(`Import #${id} finished: ${row.rowsOk} new words added, ${row.rowsFailed} rows rejected.`);
+          // GA4 custom event: the upload that triggered the AWS Lambda
+          track('upload_wordlist', { rows_ok: row.rowsOk ?? 0, rows_failed: row.rowsFailed ?? 0 });
           break;
         }
         if (row.status === 'failed') {
