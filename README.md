@@ -5,7 +5,7 @@ Anyone can search; signed-in users keep favorites; contributors upload CSV word
 lists that are processed by an event-driven function on AWS and saved on Azure.
 
 - **Live site:** https://ambitious-forest-03d9c720f.8.azurestaticapps.net
-- **Demo video (max 10 min):** _<add your YouTube-unlisted / OneDrive / Google Drive link here>_
+- **Demo video (max 10 min):** https://drive.google.com/file/d/1eaSnqA1OsXDECBIkSFxhnYZGrIs6dpsA/view?usp=sharing
 - **Author:** Fatih Ateş (individual project; all work by the author)
 
 ---
