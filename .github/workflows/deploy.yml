@@ -3,13 +3,22 @@ name: Deploy
 on:
   push:
     branches: [main]
+    # Docs-only commits (README, screenshots, notes) have nothing to deploy
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+  workflow_dispatch: # manual re-run, e.g. after a failed deploy
 
 permissions:
   id-token: write   # OIDC login to Azure and AWS
   contents: read
   packages: write   # push the image to GitHub Container Registry (ghcr.io)
 
-concurrency: deploy   # never two deploys at the same time
+# Never two deploys at the same time, and never cancel one mid-apply:
+# a cancelled "terraform apply" leaves the state locked.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -63,7 +72,7 @@ jobs:
         run: |
           for stack in aws azure; do
             terraform -chdir=infra/$stack init -input=false
-            terraform -chdir=infra/$stack apply -input=false -auto-approve
+            terraform -chdir=infra/$stack apply -input=false -auto-approve -lock-timeout=10m
           done
 
       # ---------- 4. Front end ----------
