@@ -179,7 +179,7 @@ files; `docker compose up -d` in `api/` starts SQL Server; `npm run db:migrate`,
 | Secrets Manager | $0.40 per secret per month (prorated) | ≈ $0.40 |
 | CloudWatch Logs | 7-day retention, tiny volume | $0 |
 
-**Actual cost:** _<insert screenshots: Azure Cost Management → Cost analysis, and AWS Billing → Bills>_
+
 
 `docs/cost-azure.png`, `docs/cost-aws.png`
 
