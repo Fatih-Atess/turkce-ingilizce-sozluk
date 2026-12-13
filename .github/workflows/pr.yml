@@ -77,7 +77,7 @@ jobs:
             # -refresh=false: the read-only identity may not read secret values
             # (e.g. the Static Web App deploy token) that a refresh would fetch.
             # The plan compares code with state; the deploy's apply refreshes fully.
-            terraform -chdir=infra/$stack plan -input=false -no-color -refresh=false -out=tfplan
+            terraform -chdir=infra/$stack plan -input=false -no-color -refresh=false -lock-timeout=10m -out=tfplan
             echo "### Plan: $stack" >> "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
             terraform -chdir=infra/$stack show -no-color tfplan >> "$GITHUB_STEP_SUMMARY"
